@@ -35,7 +35,7 @@ venv\Scripts\activate
 Com o ambiente ativado, o terminal mostra `(venv)` no começo da linha. **Todos os
 próximos comandos precisam dele ativado.**
 
-### 3. Instalar o Django
+### 3. Instalar as dependências
 
 ```bash
 pip install -r requirements.txt
@@ -43,11 +43,11 @@ pip install -r requirements.txt
 
 ### 4. Criar o arquivo `.env`
 
-O sistema não inicia sem uma chave secreta. Este comando cria o `.env` com o modo de
-desenvolvimento ligado e uma chave aleatória:
+O sistema não inicia sem uma chave secreta. Este comando cria o `.env` com uma chave
+aleatória (o modelo com todas as variáveis está em `.env.example`):
 
 ```bash
-python -c "import secrets; open('.env', 'w').write('DJANGO_DEBUG=True\nDJANGO_SECRET_KEY=' + secrets.token_urlsafe(50) + '\n')"
+python -c "import secrets; open('.env', 'w').write('DJANGO_SECRET_KEY=' + secrets.token_urlsafe(50) + '\n')"
 ```
 
 ### 5. Criar o banco de dados
@@ -93,4 +93,9 @@ python manage.py runserver
 
 ## Colocar no servidor
 
-Para implantar em produção (HTTPS, nginx, backup), veja `docs/IMPLANTACAO.md`.
+A produção roda no CapRover do IFRN, a partir da branch `main`. Veja como funciona e
+quais variáveis configurar em `docs/IMPLANTACAO.md`.
+
+O `python manage.py` usa as configurações de desenvolvimento
+(`sistemapotimaker/settings/dev.py`: modo de desenvolvimento ligado e SQLite). A produção
+usa `sistemapotimaker/settings/prod.py` (MySQL e HTTPS).
