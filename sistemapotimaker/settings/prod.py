@@ -5,8 +5,10 @@ from .base import LOGGING, MIDDLEWARE, lista_do_ambiente
 
 DEBUG = False
 
-ALLOWED_HOSTS = lista_do_ambiente('DJANGO_ALLOWED_HOSTS')
-CSRF_TRUSTED_ORIGINS = lista_do_ambiente('DJANGO_CSRF_TRUSTED_ORIGINS')
+DOMINIO = 'potimaker.cang.ifrn.edu.br'
+
+ALLOWED_HOSTS = lista_do_ambiente('DJANGO_ALLOWED_HOSTS') or [DOMINIO]
+CSRF_TRUSTED_ORIGINS = lista_do_ambiente('DJANGO_CSRF_TRUSTED_ORIGINS') or [f'https://{DOMINIO}']
 
 DATABASES = {
     'default': {

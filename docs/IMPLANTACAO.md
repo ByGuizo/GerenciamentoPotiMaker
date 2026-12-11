@@ -1,6 +1,6 @@
 # Implantação do PotiMaker
 
-A produção roda no **CapRover do IFRN**. A equipe de redes do IFRN cuida do servidor, do
+A produção roda no **CapRover do IFRN**, no endereço **https://potimaker.cang.ifrn.edu.br**. A equipe de redes do IFRN cuida do servidor, do
 HTTPS e do banco MySQL. O projeto traz tudo o que o CapRover precisa para montar o
 sistema sozinho a cada atualização da branch `main`.
 
@@ -49,19 +49,21 @@ Cadastradas no painel do app no CapRover. O modelo comentado está em `.env.exam
 | Variável | Valor |
 |---|---|
 | `DJANGO_SECRET_KEY` | a chave gerada no passo 3 (secreta) |
-| `DJANGO_ALLOWED_HOSTS` | o domínio, ex.: `potimaker.cang.ifrn.edu.br` |
-| `DJANGO_CSRF_TRUSTED_ORIGINS` | o domínio com `https://` na frente |
+| `DJANGO_ALLOWED_HOSTS` | `potimaker.cang.ifrn.edu.br` |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | `https://potimaker.cang.ifrn.edu.br` |
 | `DJANGO_CONFIAR_X_REAL_IP` | `True` (o nginx do CapRover envia o IP do visitante no `X-Real-IP`) |
 | `DJANGO_SSL_REDIRECT` | `True` (`False` só enquanto o HTTPS não estiver ativo) |
 | `DJANGO_HSTS_SECONDS` | `0` no começo; `31536000` depois que o HTTPS estiver estável |
 | `DB_NAME` / `DB_USER` / `DB_PASSWORD` / `DB_HOST` / `DB_PORT` | fornecidos pela equipe de redes (MySQL) |
 
-O `DJANGO_SETTINGS_MODULE` não precisa ser cadastrado: o `Dockerfile` já define.
+O `DJANGO_SETTINGS_MODULE` não precisa ser cadastrado: o `Dockerfile` já define. Se
+`DJANGO_ALLOWED_HOSTS` e `DJANGO_CSRF_TRUSTED_ORIGINS` ficarem vazias, o `prod.py` usa o
+domínio `potimaker.cang.ifrn.edu.br`. Para mudar o endereço, basta preencher as duas.
 
 ## 4. O que pedir à equipe de redes
 
 - **Repositório:** endereço `.git`, branch `main`, usuário do GitHub e o token (por canal seguro).
-- **Domínio** com HTTPS e "Force HTTPS".
+- **Domínio** `potimaker.cang.ifrn.edu.br`, com HTTPS e "Force HTTPS".
 - **Porta do container:** 80.
 - **Diretório persistente** `/app/logs`, onde fica o `seguranca.log`. Sem ele, o log se perde a cada atualização.
 - **1 instância** do app.
