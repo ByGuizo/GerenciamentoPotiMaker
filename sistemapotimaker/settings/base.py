@@ -2,7 +2,6 @@ import os
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
-from django.utils.csp import CSP
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -49,7 +48,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'django.middleware.csp.ContentSecurityPolicyMiddleware',
+    'sistemapotimaker.middleware.PoliticaDeSegurancaMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -78,6 +77,8 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'sistemapotimaker.wsgi.application'
 
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
 AUTH_USER_MODEL = 'contas.Usuario'
 
 AUTHENTICATION_BACKENDS = ['django.contrib.auth.backends.AllowAllUsersModelBackend']
@@ -103,16 +104,16 @@ LOGOUT_REDIRECT_URL = 'login'
 
 SESSION_COOKIE_AGE = 60 * 60 * 12
 
-SECURE_CSP = {
-    'default-src': [CSP.SELF],
-    'script-src': [CSP.SELF],
-    'style-src': [CSP.SELF, CSP.UNSAFE_INLINE, 'https://fonts.googleapis.com', 'https://cdnjs.cloudflare.com'],
-    'font-src': [CSP.SELF, 'https://fonts.gstatic.com', 'https://cdnjs.cloudflare.com'],
-    'img-src': [CSP.SELF, 'data:'],
-    'form-action': [CSP.SELF],
-    'frame-ancestors': [CSP.NONE],
-    'base-uri': [CSP.SELF],
-    'object-src': [CSP.NONE],
+POLITICA_DE_SEGURANCA = {
+    'default-src': ["'self'"],
+    'script-src': ["'self'"],
+    'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://cdnjs.cloudflare.com'],
+    'font-src': ["'self'", 'https://fonts.gstatic.com', 'https://cdnjs.cloudflare.com'],
+    'img-src': ["'self'", 'data:'],
+    'form-action': ["'self'"],
+    'frame-ancestors': ["'none'"],
+    'base-uri': ["'self'"],
+    'object-src': ["'none'"],
 }
 
 LOGS_DIR = BASE_DIR / 'logs'

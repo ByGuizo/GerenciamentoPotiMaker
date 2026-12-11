@@ -8,7 +8,7 @@ Meu TCC galera.
 
 ## Como rodar
 
-Precisa ter instalado: **Python 3.12 ou mais novo** e **Git**.
+Precisa ter instalado: **Python 3.10 ou mais novo** e **Git**.
 
 Os comandos abaixo são para o terminal do Windows (PowerShell ou Prompt de Comando).
 No Linux/macOS, veja a observação de cada passo.
