@@ -1,0 +1,13 @@
+.git
+venv
+.venv
+.env
+.env.*
+!.env.example
+*.sqlite3
+logs
+staticfiles
+backups
+seguranca.log
+__pycache__
+*.py[cod]
