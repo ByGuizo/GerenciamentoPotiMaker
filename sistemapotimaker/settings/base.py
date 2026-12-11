@@ -2,18 +2,19 @@ import os
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
-from django.utils.csp import CSP
 
-BASE_DIR = Path(__file__).resolve().parent.parent
+BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 
 def carregar_arquivo_env(caminho):
     if not caminho.exists():
         return
     for linha in caminho.read_text(encoding='utf-8').splitlines():
-        if '=' in linha:
-            nome, valor = linha.split('=', 1)
-            os.environ.setdefault(nome.strip(), valor.strip())
+        linha = linha.strip()
+        if not linha or linha.startswith('#') or '=' not in linha:
+            continue
+        nome, valor = linha.split('=', 1)
+        os.environ.setdefault(nome.strip(), valor.strip().strip('"').strip("'"))
 
 
 carregar_arquivo_env(BASE_DIR / '.env')
@@ -24,23 +25,13 @@ def lista_do_ambiente(nome):
     return [parte.strip() for parte in texto.split(',') if parte.strip()]
 
 
-DEBUG = os.environ.get('DJANGO_DEBUG', 'False') == 'True'
-
 SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
 if not SECRET_KEY:
     raise ImproperlyConfigured('Defina a variável DJANGO_SECRET_KEY no arquivo .env.')
 
-ALLOWED_HOSTS = lista_do_ambiente('DJANGO_ALLOWED_HOSTS')
-CSRF_TRUSTED_ORIGINS = lista_do_ambiente('DJANGO_CSRF_TRUSTED_ORIGINS')
+DEBUG = False
 
 CONFIAR_X_REAL_IP = os.environ.get('DJANGO_CONFIAR_X_REAL_IP', 'False') == 'True'
-
-if not DEBUG:
-    SESSION_COOKIE_SECURE = True
-    CSRF_COOKIE_SECURE = True
-    SECURE_SSL_REDIRECT = True
-    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
-    SECURE_HSTS_SECONDS = int(os.environ.get('DJANGO_HSTS_SECONDS', '0'))
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -57,7 +48,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
-    'django.middleware.csp.ContentSecurityPolicyMiddleware',
+    'sistemapotimaker.middleware.PoliticaDeSegurancaMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -86,12 +77,7 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'sistemapotimaker.wsgi.application'
 
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    }
-}
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 AUTH_USER_MODEL = 'contas.Usuario'
 
@@ -118,17 +104,20 @@ LOGOUT_REDIRECT_URL = 'login'
 
 SESSION_COOKIE_AGE = 60 * 60 * 12
 
-SECURE_CSP = {
-    'default-src': [CSP.SELF],
-    'script-src': [CSP.SELF],
-    'style-src': [CSP.SELF, CSP.UNSAFE_INLINE, 'https://fonts.googleapis.com', 'https://cdnjs.cloudflare.com'],
-    'font-src': [CSP.SELF, 'https://fonts.gstatic.com', 'https://cdnjs.cloudflare.com'],
-    'img-src': [CSP.SELF, 'data:'],
-    'form-action': [CSP.SELF],
-    'frame-ancestors': [CSP.NONE],
-    'base-uri': [CSP.SELF],
-    'object-src': [CSP.NONE],
+POLITICA_DE_SEGURANCA = {
+    'default-src': ["'self'"],
+    'script-src': ["'self'"],
+    'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://cdnjs.cloudflare.com'],
+    'font-src': ["'self'", 'https://fonts.gstatic.com', 'https://cdnjs.cloudflare.com'],
+    'img-src': ["'self'", 'data:'],
+    'form-action': ["'self'"],
+    'frame-ancestors': ["'none'"],
+    'base-uri': ["'self'"],
+    'object-src': ["'none'"],
 }
+
+LOGS_DIR = BASE_DIR / 'logs'
+LOGS_DIR.mkdir(exist_ok=True)
 
 LOGGING = {
     'version': 1,
@@ -139,7 +128,7 @@ LOGGING = {
     'handlers': {
         'arquivo': {
             'class': 'logging.FileHandler',
-            'filename': BASE_DIR / 'seguranca.log',
+            'filename': LOGS_DIR / 'seguranca.log',
             'formatter': 'simples',
             'encoding': 'utf-8',
         },
